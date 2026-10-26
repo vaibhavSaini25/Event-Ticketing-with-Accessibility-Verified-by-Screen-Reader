@@ -85,14 +85,19 @@ function Checkout() {
       tickets: selectedSeats.length,
       totalPrice: totalPrice,
       customerName: name,
-      customerEmail: email,
+      customerEmail: email.trim().toLowerCase(),
       customerPhone: phone
     };
 
-    const oldBookings =
-      JSON.parse(
-        localStorage.getItem("eventEaseBookings")
-      ) || [];
+    let oldBookings = [];
+    try {
+      const parsedBookings = JSON.parse(
+        localStorage.getItem("eventEaseBookings") || "[]"
+      );
+      oldBookings = Array.isArray(parsedBookings) ? parsedBookings : [];
+    } catch {
+      oldBookings = [];
+    }
 
     localStorage.setItem(
       "eventEaseBookings",

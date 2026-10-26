@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -11,82 +11,41 @@ import Checkout from "./pages/Checkout";
 import BookingConfirmation from "./pages/BookingConfirmation";
 import MyBookings from "./pages/MyBookings";
 import About from "./pages/About";
+
 import Login from "./Login.jsx";
 import Signup from "./Signup.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 function App() {
-
   return (
     <>
       <Navbar />
 
       <Routes>
-        <Route
-  path="/"
-  element={
-    <ProtectedRoute>
-      <Home />
-    </ProtectedRoute>
-  }
-/>
+        {/* Public pages */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
 
-<Route
-  path="/events"
-  element={
-    <ProtectedRoute>
-      <Events />
-    </ProtectedRoute>
-  }
-/>
+        {/* All other pages require login */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/:id" element={<EventDetails />} />
+          <Route path="/events/:id/seats" element={<SeatSelection />} />
+          <Route path="/checkout/:id" element={<Checkout />} />
+          <Route
+            path="/booking-confirmation/:bookingId"
+            element={<BookingConfirmation />}
+          />
+          <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/about" element={<About />} />
+        </Route>
 
-<Route path="/login" element={<Login />} />
-<Route path="/signup" element={<Signup />} />
-
-        <Route
-          path="/"
-          element={<Home />}
-        />
-
-        <Route
-          path="/events"
-          element={<Events />}
-        />
-
-        <Route
-          path="/events/:id"
-          element={<EventDetails />}
-        />
-
-        <Route
-          path="/events/:id/seats"
-          element={<SeatSelection />}
-        />
-
-        <Route
-          path="/checkout/:id"
-          element={<Checkout />}
-        />
-
-        <Route
-          path="/booking-confirmation/:bookingId"
-          element={<BookingConfirmation />}
-        />
-
-        <Route
-          path="/my-bookings"
-          element={<MyBookings />}
-        />
-
-        <Route
-          path="/about"
-          element={<About />}
-        />
-
+        {/* Unknown URLs */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
       <Footer />
-
     </>
   );
 }

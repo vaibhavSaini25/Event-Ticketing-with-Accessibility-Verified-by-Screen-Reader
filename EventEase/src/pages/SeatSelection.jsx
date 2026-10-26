@@ -12,9 +12,9 @@ function SeatSelection() {
   );
 
 
-  // Seats that are already booked
-
-  const bookedSeats = [
+  // Seats reserved by the venue plus seats already booked by customers.
+  // Checkout saves bookings under "eventEaseBookings", so use the same key here.
+  const reservedSeats = [
     "A3",
     "A7",
     "B2",
@@ -23,6 +23,26 @@ function SeatSelection() {
     "D1",
     "D7",
     "E5"
+  ];
+
+  const savedBookings = (() => {
+    try {
+      const bookings = JSON.parse(
+        localStorage.getItem("eventEaseBookings") || "[]"
+      );
+      return Array.isArray(bookings) ? bookings : [];
+    } catch {
+      return [];
+    }
+  })();
+
+  const bookedSeats = [
+    ...new Set([
+      ...reservedSeats,
+      ...savedBookings
+        .filter((booking) => Number(booking.eventId) === Number(id))
+        .flatMap((booking) => Array.isArray(booking.seats) ? booking.seats : [])
+    ])
   ];
 
 

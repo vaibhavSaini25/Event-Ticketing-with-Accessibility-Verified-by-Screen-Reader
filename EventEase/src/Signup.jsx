@@ -11,17 +11,36 @@ function Signup() {
   function handleSignup(e) {
     e.preventDefault();
 
+    // Get existing registered users
     const users = JSON.parse(
       localStorage.getItem("eventease-users") || "[]"
     );
 
-    if (users.some((user) => user.email === email)) {
-      alert("This email is already registered.");
+    // Normalize email
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Check if email is already registered
+    const existingUser = users.some(
+      (user) =>
+        user.email?.trim().toLowerCase() === normalizedEmail
+    );
+
+    if (existingUser) {
+      alert("This email is already registered. Please log in.");
       return;
     }
 
-    users.push({ name, email, password });
-    localStorage.setItem("eventease-users", JSON.stringify(users));
+    // Save the new user
+    users.push({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: password,
+    });
+
+    localStorage.setItem(
+      "eventease-users",
+      JSON.stringify(users)
+    );
 
     alert("Signup successful! Please log in.");
     navigate("/login");
@@ -61,7 +80,8 @@ function Signup() {
         <button type="submit">Sign Up</button>
 
         <p>
-          Already have an account? <Link to="/login">Login</Link>
+          Already have an account?{" "}
+          <Link to="/login">Login</Link>
         </p>
       </form>
     </div>

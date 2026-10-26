@@ -10,12 +10,28 @@ function MyBookings() {
 
   useEffect(() => {
 
-    const savedBookings =
-      JSON.parse(
-        localStorage.getItem("bookings")
-      ) || [];
+    try {
+      const parsedBookings = JSON.parse(
+        localStorage.getItem("eventEaseBookings") || "[]"
+      );
+      const savedBookings = Array.isArray(parsedBookings) ? parsedBookings : [];
+      const currentUser = JSON.parse(
+        localStorage.getItem("eventease-current-user") || "null"
+      );
+      const currentEmail = currentUser?.email?.trim().toLowerCase();
 
-    setBookings(savedBookings);
+      setBookings(
+        currentEmail
+          ? savedBookings.filter(
+              (booking) =>
+                booking.customerEmail?.trim().toLowerCase() === currentEmail
+            )
+          : savedBookings
+      );
+    } catch (error) {
+      console.error("Unable to load bookings:", error);
+      setBookings([]);
+    }
 
   }, []);
 
@@ -113,7 +129,7 @@ function MyBookings() {
                   <div>
 
                     <h2>
-                      {booking.eventName}
+                      {booking.eventTitle || booking.eventName || "Event"}
                     </h2>
 
                     <p>
@@ -186,13 +202,13 @@ function MyBookings() {
                     <span>Total Amount</span>
 
                     <strong>
-                      ₹{booking.total}
+                      ₹{booking.totalPrice ?? booking.total ?? 0}
                     </strong>
 
                   </div>
 
                   <span className="payment-status">
-                    Paid via {booking.paymentMethod}
+                    Booking Confirmed
                   </span>
 
                 </div>
