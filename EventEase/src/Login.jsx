@@ -13,21 +13,17 @@ function Login() {
     setError("");
 
     try {
-      const savedUsers = localStorage.getItem("eventease-users");
-      const users = JSON.parse(savedUsers || "[]");
-
+      const users = JSON.parse(localStorage.getItem("eventease-users") || "[]");
       if (!Array.isArray(users)) {
-        setError("Account data is invalid. Please sign up again.");
+        setError("Saved account data is invalid. Please sign up again.");
         return;
       }
 
       const normalizedEmail = email.trim().toLowerCase();
-
-      const user = users.find(
-        (u) =>
-          typeof u.email === "string" &&
-          u.email.trim().toLowerCase() === normalizedEmail &&
-          u.password === password
+      const user = users.find((u) =>
+        typeof u?.email === "string" &&
+        u.email.trim().toLowerCase() === normalizedEmail &&
+        u.password === password
       );
 
       if (!user) {
@@ -35,19 +31,20 @@ function Login() {
         return;
       }
 
-      localStorage.setItem(
-        "eventease-current-user",
-        JSON.stringify({
-          name: user.name,
-          email: user.email,
-        })
-      );
+      localStorage.setItem("eventease-current-user", JSON.stringify({
+        name: user.name || "",
+        email: normalizedEmail,
+      }));
 
-      const destination = location.state?.from?.pathname || "/";
+      window.dispatchEvent(new Event("eventease-auth-changed"));
+      const requestedPath = location.state?.from?.pathname;
+      const destination = requestedPath && requestedPath !== "/login" && requestedPath !== "/signup"
+        ? requestedPath
+        : "/";
       navigate(destination, { replace: true });
     } catch (err) {
       console.error("Login error:", err);
-      setError("Unable to log in. Please try again.");
+      setError("Unable to read saved accounts. Please check browser storage and try again.");
     }
   }
 
@@ -56,13 +53,7 @@ function Login() {
       <form className="auth-form" onSubmit={handleLogin}>
         <h2>Welcome Back</h2>
         <p>Login to your EventEase account.</p>
-
-        {error && (
-          <p role="alert" style={{ color: "red" }}>
-            {error}
-          </p>
-        )}
-
+        {error && <p role="alert" style={{ color: "red" }}>{error}</p>}
         <input
           type="email"
           placeholder="Email Address"
@@ -71,7 +62,6 @@ function Login() {
           autoComplete="email"
           required
         />
-
         <input
           type="password"
           placeholder="Password"
@@ -80,12 +70,8 @@ function Login() {
           autoComplete="current-password"
           required
         />
-
         <button type="submit">Login</button>
-
-        <p>
-          Don't have an account? <Link to="/signup">Sign Up</Link>
-        </p>
+        <p>Don't have an account? <Link to="/signup">Sign Up</Link></p>
       </form>
     </div>
   );

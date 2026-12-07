@@ -1,9 +1,41 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 function Navbar() {
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("eventease-current-user") || "null");
+    } catch {
+      return null;
+    }
+  });
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const syncUser = () => {
+      try {
+        setCurrentUser(JSON.parse(localStorage.getItem("eventease-current-user") || "null"));
+      } catch {
+        setCurrentUser(null);
+      }
+    };
+    window.addEventListener("eventease-auth-changed", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("eventease-auth-changed", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("eventease-current-user");
+    setCurrentUser(null);
+    window.dispatchEvent(new Event("eventease-auth-changed"));
+    setMenuOpen(false);
+    navigate("/login");
+  };
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -37,25 +69,20 @@ function Navbar() {
         }
       >
 
-        <NavLink
-          to="/login"
-          onClick={closeMenu}
-          className={({ isActive }) =>
-            isActive ? "nav-link active" : "nav-link"
-          }
-        >
-          Login
-        </NavLink>
-
-        <NavLink
-          to="/signup"
-          onClick={closeMenu}
-          className={({ isActive }) =>
-            isActive ? "nav-link active" : "nav-link"
-          }
-        >
-          Signup
-      </NavLink>
+        {!currentUser ? (
+          <>
+            <NavLink to="/login" onClick={closeMenu} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+              Login
+            </NavLink>
+            <NavLink to="/signup" onClick={closeMenu} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+              Signup
+            </NavLink>
+          </>
+        ) : (
+          <button type="button" className="nav-link" onClick={handleLogout}>
+            Logout
+          </button>
+        )}
 
 
         <NavLink

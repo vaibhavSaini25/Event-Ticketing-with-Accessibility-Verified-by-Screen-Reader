@@ -23,8 +23,15 @@ function Checkout() {
   const selectedSeats =
     location.state?.selectedSeats || [];
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("eventease-current-user") || "null");
+    } catch {
+      return null;
+    }
+  })();
+  const [name, setName] = useState(currentUser?.name || "");
+  const email = currentUser?.email || "";
   const [phone, setPhone] = useState("");
 
   if (!event) {
@@ -74,6 +81,13 @@ function Checkout() {
     const bookingId =
       "EE" + Date.now();
 
+    // Bookings belong to the authenticated account, not an arbitrary checkout email.
+    const accountEmail = currentUser?.email?.trim().toLowerCase();
+    if (!accountEmail) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+
     const booking = {
       bookingId: bookingId,
       eventId: event.id,
@@ -85,27 +99,26 @@ function Checkout() {
       tickets: selectedSeats.length,
       totalPrice: totalPrice,
       customerName: name,
-      customerEmail: email.trim().toLowerCase(),
+      customerEmail: accountEmail,
       customerPhone: phone
     };
 
-    let oldBookings = [];
-    try {
-      const parsedBookings = JSON.parse(
-        localStorage.getItem("eventEaseBookings") || "[]"
-      );
-      oldBookings = Array.isArray(parsedBookings) ? parsedBookings : [];
-    } catch {
-      oldBookings = [];
-    }
+    const oldBookings = (() => {
+      try {
+        const parsedBookings = JSON.parse(
+          localStorage.getItem("eventEaseBookings") || "[]"
+        );
+        return Array.isArray(parsedBookings) ? parsedBookings : [];
+      } catch {
+        return [];
+      }
+    })();
 
     localStorage.setItem(
       "eventEaseBookings",
-      JSON.stringify([
-        ...oldBookings,
-        booking
-      ])
+      JSON.stringify([...oldBookings, booking])
     );
+    window.dispatchEvent(new Event("eventease-bookings-updated"));
 
     navigate(
       `/booking-confirmation/${bookingId}`,
@@ -162,6 +175,7 @@ function Checkout() {
                 onChange={(e) =>
                   setName(e.target.value)
                 }
+                required
               />
 
             </div>
@@ -176,9 +190,8 @@ function Checkout() {
                 type="email"
                 placeholder="Enter your email"
                 value={email}
-                onChange={(e) =>
-                  setEmail(e.target.value)
-                }
+                readOnly
+                required
               />
 
             </div>
@@ -196,6 +209,7 @@ function Checkout() {
                 onChange={(e) =>
                   setPhone(e.target.value)
                 }
+                required
               />
 
             </div>
